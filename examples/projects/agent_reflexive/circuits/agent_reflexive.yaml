@@ -1,0 +1,79 @@
+version: 1
+steps:
+  - input.normalize: {}
+
+  - memory.search:
+      in:
+        scope: "private:chat"
+        query: "$input.text"
+        k: 5
+      out:
+        text: memory.context
+
+  - prompt.load:
+      path: "prompts/system.prompt"
+      out:
+        text: vars.system_prompt
+
+  - llm.chat:
+      json_mode: true
+      messages:
+        - role: system
+          content: "{{vars.system_prompt}}"
+        - role: user
+          content: |
+            User question:
+            {{input.text}}
+
+            Memory context:
+            {{memory.context}}
+
+            Return JSON with keys:
+            - plan: string
+            - answer: string (draft answer)
+            - confidence: number (0..1)
+            - needs_tool: boolean
+            - tool_name: string
+            - tool_args: object
+            - self_critique: string
+      out:
+        text: vars.plan_raw
+
+  - guards.json_parse:
+      source: vars.plan_raw
+      into: vars.plan
+      ok_flag: vars.plan_ok
+
+  - flow.if:
+      cond: "vars.plan_ok and vars.plan.needs_tool == True"
+      then:
+        - tools.call:
+            name: "$vars.plan.tool_name"
+            in:
+              args: "$vars.plan.tool_args"
+            out:
+              result: vars.tool_result
+      else: []
+
+  - llm.chat:
+      messages:
+        - role: system
+          content: "You are a helpful assistant. Use the plan + tool results if available."
+        - role: user
+          content: |
+            Plan JSON:
+            {{vars.plan}}
+
+            Tool result:
+            {{vars.tool_result}}
+
+            Write the final answer for the user in French.
+      out:
+        text: output.text
+
+  - memory.add:
+      in:
+        scope: "private:chat"
+        text: "$output.text"
+
+  - output.text: {}

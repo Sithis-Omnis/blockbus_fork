@@ -1,0 +1,55 @@
+[llm]
+# Default profile name used by llm.* ops when they do not specify a profile.
+default_profile = "main"
+
+# Legacy single-profile keys (still supported). Prefer llm.profiles.<name>.
+provider = "openai"
+model = "gpt-4.1-mini"
+api_key_env = "OPENAI_API_KEY"
+base_url = ""
+temperature = 0.2
+max_output_tokens = 800
+# Optional: legacy default system prompt for convenience llm.chat calls.
+# system = "You are a helpful assistant."
+# json_mode_default = false
+
+[llm.profiles.main]
+provider = "openai"
+model = "gpt-4.1-mini"
+api_key_env = "OPENAI_API_KEY"
+base_url = ""
+temperature = 0.2
+max_output_tokens = 800
+# Optional: default system prompt injected by llm.chat when no system/developer/machine is provided.
+# system = "You are a helpful assistant."
+# Optional: default json_mode for llm.* nodes (when params.json_mode absent).
+# json_mode_default = false
+
+[memory]
+backend = "sqlite"
+db_path = "blockbus.db"
+
+[repair]
+# Gate/edge repair is off by default. Enable only if you understand the implications.
+allow_llm = false
+# Optional: restrict which schemas LLM repair may target. Empty = deny all.
+llm_allowed_schemas = []
+# Optional: which llm profile to use for repair (defaults to llm.default_profile).
+# llm_profile = "main"
+max_input_chars = 8000
+
+[vector]
+# Optional local-first semantic memory (NO external API).
+enabled = false
+backend = "sqlite"         # sqlite | <plugin name>
+db_path = "blockbus_vectors.db"
+embedder = "hash"          # hash | <plugin name>
+dim = 256
+
+[ops]
+# Optional: Python modules to import before running circuits (operator plugins)
+modules = []
+
+[tools]
+# Optional: Python modules to import before running circuits (tool plugins)
+modules = []

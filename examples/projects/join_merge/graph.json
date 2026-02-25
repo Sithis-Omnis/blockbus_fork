@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "entry": "n0",
+  "nodes": [
+    {"id": "n0", "op": "input.normalize", "params": {}},
+    {"id": "n1", "op": "prompt.compose", "params": {"parts": [{"text": "[A] "}, {"env": "input.text"}], "joiner": ""}},
+    {"id": "n2", "op": "prompt.compose", "params": {"parts": [{"text": "[B] "}, {"env": "input.text"}], "joiner": ""}},
+    {"id": "n3", "op": "ingress.merge_text", "params": {"group": "merge1", "sep": "\n", "include_labels": false, "set_output": true, "clear": true}},
+    {"id": "n4", "op": "output.text", "params": {}}
+  ],
+  "edges": [
+    {"src": "n0", "dst": "n1"},
+    {"src": "n0", "dst": "n2"},
+    {
+      "src": "n1",
+      "dst": "n3",
+      "src_port": "out",
+      "dst_port": "in",
+      "gate": {"type": "ingress.join", "group": "merge1", "slot": "a", "require": ["a", "b"], "input": "out"}
+    },
+    {
+      "src": "n2",
+      "dst": "n3",
+      "src_port": "out",
+      "dst_port": "in",
+      "gate": {"type": "ingress.join", "group": "merge1", "slot": "b", "require": ["a", "b"], "input": "out"}
+    },
+    {"src": "n3", "dst": "n4"}
+  ]
+}

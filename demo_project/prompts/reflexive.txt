@@ -1,0 +1,2 @@
+Before answering, think of 2 plausible alternative interpretations of the user input.
+If ambiguity exists, pick the most likely and answer, but mention the ambiguity briefly.

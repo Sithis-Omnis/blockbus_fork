@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "blockbus-http"
+version = "0.1.0"
+description = "HTTP/network tools pack for BlockBus (SSRF-resistant by default)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "BlockBus contributors" }]
+
+[project.entry-points."blockbus.pack"]
+http = "blockbus_http.manifest:get_manifest"
+
+[project.entry-points."blockbus.tools"]
+http = "blockbus_http.tools:register_tools"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/blockbus_http"]

@@ -1,0 +1,21 @@
+[build-system]
+requires = ["hatchling>=1.21"]
+build-backend = "hatchling.build"
+
+[project]
+name = "blockbus-fs"
+version = "0.1.0"
+description = "Filesystem tools pack for BlockBus (sandboxed by default)."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "BlockBus contributors" }]
+
+[project.entry-points."blockbus.pack"]
+fs = "blockbus_fs.manifest:get_manifest"
+
+[project.entry-points."blockbus.tools"]
+fs = "blockbus_fs.tools:register_tools"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/blockbus_fs"]

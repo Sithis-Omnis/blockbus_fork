@@ -1,0 +1,1206 @@
+{
+  "catalog_version": 1,
+  "generated_at": "2026-02-24T01:59:58+00:00",
+  "project": {
+    "root": "/tmp/blockbus_default_catalog_j_joykae"
+  },
+  "ops": [
+    {
+      "name": "debug.tap",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Inspection pass-through: record/emit a tap (debug.tap event) without altering the primary message.",
+      "spec": {
+        "name": "debug.tap",
+        "summary": "Inspection pass-through: record/emit a tap (debug.tap event) without altering the primary message.",
+        "inputs_schema": {
+          "type": "object",
+          "properties": {
+            "label": {
+              "type": "string",
+              "description": "Human label for this tap."
+            },
+            "select": {
+              "type": "string",
+              "description": "Selection: primary | port:<name> | schema:<uri> | env:<dotted>"
+            },
+            "show": {
+              "type": "string",
+              "description": "Render: text | wire | payload.<path>"
+            }
+          }
+        },
+        "outputs_schema": {
+          "type": "object",
+          "properties": {
+            "tap": {
+              "type": "object"
+            }
+          }
+        },
+        "in_ports": {
+          "in": {
+            "name": "in",
+            "direction": "in",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "data.text/v1",
+              "llm.output/v1",
+              "tool.result/v1",
+              "memory.op/v1",
+              "error.report/v1"
+            ],
+            "summary": "Pass-through: compatible with common structured messages."
+          }
+        },
+        "out_ports": {
+          "out": {
+            "name": "out",
+            "direction": "out",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "data.text/v1",
+              "llm.output/v1",
+              "tool.result/v1",
+              "memory.op/v1",
+              "error.report/v1"
+            ],
+            "summary": "Pass-through: does not produce a new primary message; preserves upstream primary."
+          }
+        },
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "debug.tap",
+        "label": "Tap (debug)",
+        "category": "Debug",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "guards.json_parse",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Parse JSON from a state path and set ok flag + parsed value.",
+      "spec": {
+        "name": "guards.json_parse",
+        "summary": "Parse JSON from a state path and set ok flag + parsed value.",
+        "inputs_schema": {
+          "type": "object"
+        },
+        "outputs_schema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "json": {}
+          }
+        },
+        "in_ports": {
+          "in": {
+            "name": "in",
+            "direction": "in",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "llm.output/v1"
+            ],
+            "summary": "Usually follows an LLM step; gate can require llm.output/v1 upstream."
+          }
+        },
+        "out_ports": {},
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "guards.json_parse",
+        "label": "Parse JSON",
+        "category": "Guards",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "ingress.merge_text",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Fan-in: merge text views from an ingress buffer (filled by ingress.join gates).",
+      "spec": {
+        "name": "ingress.merge_text",
+        "summary": "Fan-in: merge text views from an ingress buffer (filled by ingress.join gates).",
+        "inputs_schema": {
+          "type": "object",
+          "properties": {
+            "group": {
+              "type": "string",
+              "description": "Ingress group key (default: current node id)."
+            },
+            "order": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Optional explicit slot order."
+            },
+            "sep": {
+              "type": "string",
+              "description": "Separator between parts (default: \n\n)."
+            },
+            "include_labels": {
+              "type": "boolean",
+              "description": "Prefix parts with [slot] label."
+            },
+            "set_output": {
+              "type": "boolean",
+              "description": "If true (default), also write output.text."
+            },
+            "clear": {
+              "type": "boolean",
+              "description": "If true (default), clear the ingress group after merge."
+            }
+          }
+        },
+        "outputs_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "in_ports": {},
+        "out_ports": {
+          "out": {
+            "name": "out",
+            "direction": "out",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "data.text/v1"
+            ],
+            "summary": "Merged text view message (data.text/v1)."
+          }
+        },
+        "strict": false,
+        "inferred": false
+      },
+      "ui": null
+    },
+    {
+      "name": "input.normalize",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Normalize `input.text` and set `input.type/value` in state.",
+      "spec": {
+        "name": "input.normalize",
+        "summary": "Normalize `input.text` and set `input.type/value` in state.",
+        "inputs_schema": {
+          "type": "object"
+        },
+        "outputs_schema": {
+          "type": "object"
+        },
+        "in_ports": {},
+        "out_ports": {},
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "input.normalize",
+        "label": "Normalize input",
+        "category": "Core",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "input.user_text",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Set input.text from an explicit user prompt (atomique) and trace data.text/v1.",
+      "spec": {
+        "name": "input.user_text",
+        "summary": "Set input.text from an explicit user prompt (atomique) and trace data.text/v1.",
+        "inputs_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string",
+              "description": "User prompt text (alias: prompt)."
+            },
+            "prompt": {
+              "type": "string",
+              "description": "Alias of text."
+            }
+          }
+        },
+        "outputs_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "in_ports": {},
+        "out_ports": {
+          "out": {
+            "name": "out",
+            "direction": "out",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "data.text/v1"
+            ],
+            "summary": "Primary: data.text/v1 carrying the user prompt."
+          }
+        },
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "input.user_text",
+        "label": "User text",
+        "category": "Core",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "llm.chat",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "LLM chat completion (messages -> llm.output/v1).",
+      "spec": {
+        "name": "llm.chat",
+        "summary": "LLM chat completion (messages -> llm.output/v1).",
+        "inputs_schema": {
+          "type": "object",
+          "properties": {
+            "messages": {
+              "type": "array",
+              "description": "Optional explicit chat messages (list of {role, content}).",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "role": {
+                    "type": "string"
+                  },
+                  "content": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "from_env": {
+              "type": "string",
+              "description": "Dotted path to a messages[] list."
+            },
+            "system": {
+              "type": "string",
+              "description": "System prompt (template-aware)."
+            },
+            "developer": {
+              "type": "string",
+              "description": "Alias of system for compatibility."
+            },
+            "machine": {
+              "type": "string",
+              "description": "Alias of system for compatibility."
+            },
+            "user": {
+              "type": "string",
+              "description": "User prompt (default: $input.text)."
+            },
+            "profile": {
+              "type": "string",
+              "description": "Optional LLM profile name (llm.<name> or <name>)."
+            },
+            "temperature": {
+              "type": "number",
+              "description": "Sampling temperature (overrides profile)."
+            },
+            "max_tokens": {
+              "type": "integer",
+              "description": "Max output tokens (overrides profile)."
+            },
+            "json_mode": {
+              "type": "boolean",
+              "description": "If true, request JSON-ish output when supported."
+            }
+          }
+        },
+        "outputs_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "in_ports": {
+          "in": {
+            "name": "in",
+            "direction": "in",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "tool.result/v1"
+            ],
+            "summary": "Often consumes tool results via state; gate can require tool.result/v1 upstream."
+          }
+        },
+        "out_ports": {
+          "out": {
+            "name": "out",
+            "direction": "out",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "llm.output/v1"
+            ],
+            "summary": "Structured LLM output message."
+          }
+        },
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "llm.chat",
+        "label": "LLM Chat",
+        "category": "LLM",
+        "icon": null,
+        "color": null,
+        "reset_keys": [
+          "profile",
+          "temperature",
+          "max_tokens",
+          "json_mode"
+        ],
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "llm.prompt",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "LLM prompt completion (template -> llm.output/v1).",
+      "spec": {
+        "name": "llm.prompt",
+        "summary": "LLM prompt completion (template -> llm.output/v1).",
+        "inputs_schema": {
+          "type": "object",
+          "properties": {
+            "template": {
+              "type": "string",
+              "description": "Prompt template (supports {{vars}} and $paths)."
+            },
+            "template_file": {
+              "type": "string",
+              "description": "Path to a prompt template file."
+            },
+            "from_env": {
+              "type": "string",
+              "description": "Dotted path to a prompt string (template) in env."
+            },
+            "profile": {
+              "type": "string",
+              "description": "Optional LLM profile name (llm.<name> or <name>)."
+            },
+            "temperature": {
+              "type": "number",
+              "description": "Sampling temperature (overrides profile)."
+            },
+            "max_tokens": {
+              "type": "integer",
+              "description": "Max output tokens (overrides profile)."
+            },
+            "json_mode": {
+              "type": "boolean",
+              "description": "If true, request JSON-ish output when supported."
+            }
+          }
+        },
+        "outputs_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            },
+            "prompt": {
+              "type": "string"
+            }
+          }
+        },
+        "in_ports": {
+          "in": {
+            "name": "in",
+            "direction": "in",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "data.text/v1"
+            ],
+            "summary": "Optionally consume a text-view message via from_env wiring."
+          }
+        },
+        "out_ports": {
+          "out": {
+            "name": "out",
+            "direction": "out",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "llm.output/v1"
+            ],
+            "summary": "Structured LLM output message."
+          }
+        },
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "llm.prompt",
+        "label": "LLM Prompt",
+        "category": "LLM",
+        "icon": null,
+        "color": null,
+        "reset_keys": [
+          "profile",
+          "temperature",
+          "max_tokens",
+          "json_mode"
+        ],
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "memory.add",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Append a text entry to memory backend.",
+      "spec": {
+        "name": "memory.add",
+        "summary": "Append a text entry to memory backend.",
+        "inputs_schema": {
+          "type": "object"
+        },
+        "outputs_schema": {
+          "type": "object"
+        },
+        "in_ports": {
+          "in": {
+            "name": "in",
+            "direction": "in",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "llm.output/v1",
+              "tool.result/v1",
+              "error.report/v1"
+            ],
+            "summary": "Accept structured outputs typically worth persisting."
+          }
+        },
+        "out_ports": {},
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "memory.add",
+        "label": "Memory add",
+        "category": "Memory",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "memory.embed_add",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Add text to local-first vector store (semantic memory).",
+      "spec": {
+        "name": "memory.embed_add",
+        "summary": "Add text to local-first vector store (semantic memory).",
+        "inputs_schema": {
+          "type": "object"
+        },
+        "outputs_schema": {
+          "type": "object"
+        },
+        "in_ports": {
+          "in": {
+            "name": "in",
+            "direction": "in",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "llm.output/v1",
+              "tool.result/v1"
+            ],
+            "summary": "Accept structured outputs to embed/store."
+          }
+        },
+        "out_ports": {},
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "memory.embed_add",
+        "label": "Memory embed add",
+        "category": "Memory",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "memory.embed_search",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Vector search in local-first semantic memory.",
+      "spec": {
+        "name": "memory.embed_search",
+        "summary": "Vector search in local-first semantic memory.",
+        "inputs_schema": {
+          "type": "object"
+        },
+        "outputs_schema": {
+          "type": "object"
+        },
+        "in_ports": {},
+        "out_ports": {},
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "memory.embed_search",
+        "label": "Memory embed search",
+        "category": "Memory",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "memory.hybrid_search",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Hybrid search combining FTS + vector store (local).",
+      "spec": {
+        "name": "memory.hybrid_search",
+        "summary": "Hybrid search combining FTS + vector store (local).",
+        "inputs_schema": {
+          "type": "object"
+        },
+        "outputs_schema": {
+          "type": "object"
+        },
+        "in_ports": {},
+        "out_ports": {},
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "memory.hybrid_search",
+        "label": "Memory hybrid search",
+        "category": "Memory",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "memory.search",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Search memory backend and write `memory.context`.",
+      "spec": {
+        "name": "memory.search",
+        "summary": "Search memory backend and write `memory.context`.",
+        "inputs_schema": {
+          "type": "object"
+        },
+        "outputs_schema": {
+          "type": "object"
+        },
+        "in_ports": {},
+        "out_ports": {
+          "out": {
+            "name": "out",
+            "direction": "out",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "memory.op/v1"
+            ],
+            "summary": "Primary: memory.op/v1 (search trace)."
+          },
+          "out.text": {
+            "name": "out.text",
+            "direction": "out",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "data.text/v1"
+            ],
+            "summary": "Aux: extracted text view of memory.context."
+          }
+        },
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "memory.search",
+        "label": "Memory search",
+        "category": "Memory",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "output.text",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Sink: set output.text from the current Message M (pass-through).",
+      "spec": {
+        "name": "output.text",
+        "summary": "Sink: set output.text from the current Message M (pass-through).",
+        "inputs_schema": {
+          "type": "object",
+          "properties": {
+            "select": {
+              "type": "string",
+              "description": "Source to extract from: primary | port:<name> | schema:<uri> | env:<dotted.path>.",
+              "default": "primary"
+            },
+            "default": {
+              "type": "string",
+              "description": "Fallback text if extraction fails.",
+              "default": ""
+            }
+          }
+        },
+        "outputs_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "in_ports": {
+          "in": {
+            "name": "in",
+            "direction": "in",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "llm.output/v1",
+              "tool.result/v1",
+              "error.report/v1",
+              "data.text/v1"
+            ],
+            "summary": "Consumes a structured message upstream (best-effort)."
+          }
+        },
+        "out_ports": {
+          "out": {
+            "name": "out",
+            "direction": "out",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "llm.output/v1",
+              "tool.result/v1",
+              "error.report/v1",
+              "data.text/v1"
+            ],
+            "summary": "Pass-through: primary message remains unchanged."
+          }
+        },
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "output.text",
+        "label": "Output text",
+        "category": "Core",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "prompt.compose",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Compose a text from parts (env/file/text) with templates.",
+      "spec": {
+        "name": "prompt.compose",
+        "summary": "Compose a text from parts (env/file/text) with templates.",
+        "inputs_schema": {
+          "type": "object"
+        },
+        "outputs_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "in_ports": {},
+        "out_ports": {
+          "out": {
+            "name": "out",
+            "direction": "out",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "data.text/v1"
+            ],
+            "summary": "Text view message (data.text/v1)."
+          }
+        },
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "prompt.compose",
+        "label": "Prompt compose",
+        "category": "Prompt/files",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "prompt.edit",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Edit text using replacements (find/replace).",
+      "spec": {
+        "name": "prompt.edit",
+        "summary": "Edit text using replacements (find/replace).",
+        "inputs_schema": {
+          "type": "object"
+        },
+        "outputs_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "in_ports": {},
+        "out_ports": {
+          "out": {
+            "name": "out",
+            "direction": "out",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "data.text/v1"
+            ],
+            "summary": "Text view message (data.text/v1)."
+          }
+        },
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "prompt.edit",
+        "label": "Prompt edit",
+        "category": "Prompt/files",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "prompt.load",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Load a text file into a state variable.",
+      "spec": {
+        "name": "prompt.load",
+        "summary": "Load a text file into a state variable.",
+        "inputs_schema": {
+          "type": "object"
+        },
+        "outputs_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "in_ports": {},
+        "out_ports": {
+          "out": {
+            "name": "out",
+            "direction": "out",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "data.text/v1"
+            ],
+            "summary": "Text view message (data.text/v1)."
+          }
+        },
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "prompt.load",
+        "label": "Prompt load",
+        "category": "Prompt/files",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "prompt.save",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Save text to a file path (relative to project root).",
+      "spec": {
+        "name": "prompt.save",
+        "summary": "Save text to a file path (relative to project root).",
+        "inputs_schema": {
+          "type": "object"
+        },
+        "outputs_schema": {
+          "type": "object"
+        },
+        "in_ports": {
+          "in": {
+            "name": "in",
+            "direction": "in",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "data.text/v1",
+              "llm.output/v1"
+            ],
+            "summary": "Accept a text-view message or LLM output (best-effort)."
+          }
+        },
+        "out_ports": {},
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "prompt.save",
+        "label": "Prompt save",
+        "category": "Prompt/files",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "tools.call",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Call a tool from the ToolHub (tool.call/v1 -> tool.result/v1).",
+      "spec": {
+        "name": "tools.call",
+        "summary": "Call a tool from the ToolHub (tool.call/v1 -> tool.result/v1).",
+        "inputs_schema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "Tool name (e.g. web.fetch)."
+            },
+            "profile": {
+              "type": "string",
+              "description": "Optional project tool profile name (tools.profiles.<name>)."
+            },
+            "args": {
+              "type": "object",
+              "description": "Keyword args for the tool."
+            }
+          }
+        },
+        "outputs_schema": {
+          "type": "object",
+          "properties": {
+            "result": {}
+          }
+        },
+        "in_ports": {},
+        "out_ports": {
+          "out": {
+            "name": "out",
+            "direction": "out",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [],
+            "summary": "Primary output message (typed output when available, else tool.result/v1)."
+          },
+          "out.result": {
+            "name": "out.result",
+            "direction": "out",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "tool.result/v1"
+            ],
+            "summary": "Stable wrapper tool result message."
+          }
+        },
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "tools.call",
+        "label": "Call tool",
+        "category": "Tools",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "transduce.parse_json",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Transducer: parse a JSON string from the current MessageBundle into data.json/v1.",
+      "spec": {
+        "name": "transduce.parse_json",
+        "summary": "Transducer: parse a JSON string from the current MessageBundle into data.json/v1.",
+        "inputs_schema": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string",
+              "description": "Optional bundle channel (e.g. out.result). Default: primary."
+            },
+            "on_fail": {
+              "type": "string",
+              "enum": [
+                "error",
+                "empty",
+                "raise"
+              ],
+              "description": "Failure behavior."
+            }
+          }
+        },
+        "outputs_schema": {
+          "type": "object",
+          "properties": {
+            "ok": {
+              "type": "boolean"
+            },
+            "value": {}
+          }
+        },
+        "in_ports": {
+          "in": {
+            "name": "in",
+            "direction": "in",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "data.text/v1",
+              "llm.output/v1",
+              "tool.result/v1"
+            ],
+            "summary": "Accept messages that can yield a JSON string (via text view)."
+          }
+        },
+        "out_ports": {
+          "out": {
+            "name": "out",
+            "direction": "out",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "data.json/v1",
+              "error.report/v1"
+            ],
+            "summary": "Parsed JSON value (data.json/v1) on success, or error.report/v1 on failure."
+          }
+        },
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "transduce.parse_json",
+        "label": "Parse JSON (transducer)",
+        "category": "Transducers",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    },
+    {
+      "name": "transduce.to_text",
+      "origin": "builtin",
+      "module": "blockbus.circuit.runtime_execute",
+      "doc": "Transducer: extract a text view from the current MessageBundle.",
+      "spec": {
+        "name": "transduce.to_text",
+        "summary": "Transducer: extract a text view from the current MessageBundle.",
+        "inputs_schema": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string",
+              "description": "Optional bundle channel (e.g. out.result). Default: primary."
+            },
+            "set_output": {
+              "type": "boolean",
+              "description": "If true, also write output.text in state."
+            }
+          }
+        },
+        "outputs_schema": {
+          "type": "object",
+          "properties": {
+            "text": {
+              "type": "string"
+            }
+          }
+        },
+        "in_ports": {
+          "in": {
+            "name": "in",
+            "direction": "in",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "llm.output/v1",
+              "tool.result/v1",
+              "error.report/v1",
+              "data.text/v1"
+            ],
+            "summary": "Accept any structured message that can yield a text view."
+          }
+        },
+        "out_ports": {
+          "out": {
+            "name": "out",
+            "direction": "out",
+            "kinds": [
+              "structured"
+            ],
+            "schemas": [
+              "data.text/v1"
+            ],
+            "summary": "Text view message (data.text/v1)."
+          }
+        },
+        "strict": false,
+        "inferred": false
+      },
+      "ui": {
+        "op": "transduce.to_text",
+        "label": "To text (transducer)",
+        "category": "Transducers",
+        "icon": null,
+        "color": null,
+        "reset_keys": null,
+        "docs_url": null,
+        "examples": null
+      }
+    }
+  ],
+  "tools": [],
+  "schemas": [
+    "act/v1",
+    "control.signal/v1",
+    "decision/v1",
+    "epistemic.claims_pack/v1",
+    "error.report/v1",
+    "evid/v1",
+    "llm.output/v1",
+    "llm.prompt_request/v1",
+    "memory.op/v1",
+    "metric/v1",
+    "modulation.delta/v1",
+    "obs/v1",
+    "policy.decision/v1",
+    "tom.perspective/v1",
+    "tool.call/v1",
+    "tool.result/v1"
+  ],
+  "ui_provider_errors": [],
+  "default_catalog": true
+}

@@ -1,0 +1,23 @@
+version: 1
+steps:
+  - input.normalize: {}
+
+  - memory.search:
+      in:
+        scope: "private:chat"
+        query: "$input.text"
+        k: 8
+      out:
+        text: memory.context
+
+  - llm.prompt:
+      template_file: prompts/chat.prompt
+      out:
+        text: output.text
+
+  - memory.add:
+      in:
+        scope: "private:chat"
+        text: "$output.text"
+
+  - output.text: {}

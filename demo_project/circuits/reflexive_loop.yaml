@@ -1,0 +1,35 @@
+# Two-pass “reflexive” pattern: reflect → answer.
+uses: []
+steps:
+  - input.normalize: {}
+
+  - prompt.load:
+      path: "prompts/system.txt"
+      out:
+        text: vars.system_prompt
+
+  - prompt.compose:
+      parts:
+        - { file: "prompts/system.txt" }
+        - { file: "prompts/reflexive.txt" }
+        - { text: "User: {{input.text}}" }
+      joiner: "\n\n"
+      out:
+        text: vars.reflect_prompt
+
+  - llm.prompt:
+      template: "$vars.reflect_prompt"
+      max_tokens: 256
+      temperature: 0.2
+      out:
+        text: vars.reflection
+
+  - llm.chat:
+      system: "$vars.system_prompt"
+      user: "User: {{input.text}}\n\nReflection: {{vars.reflection}}\n\nAnswer the user now."
+      max_tokens: 512
+      temperature: 0.2
+      out:
+        text: output.text
+
+  - output.text: {}

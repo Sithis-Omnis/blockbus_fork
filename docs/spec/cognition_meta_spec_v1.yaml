@@ -1,0 +1,724 @@
+# CognitionStack QuadSpec (v1.0.0)
+# Purpose: single self-contained, machine-readable specification that allows an LLM/GPT
+# to reconstruct four conceptual projects (Message M, AMC, PVM, Cognitive IR) and their bridges,
+# without human intervention. This file intentionally uses strict, typed schemas and execution semantics.
+# Language: mixed (English identifiers + minimal French comments). Human readability is optional.
+
+meta:
+  name: CognitionStack-QuadSpec
+  version: 1.0.0
+  date: 2026-02-15
+  canonical_ids:
+    id_format: uuid
+    ts_format: iso-8601
+  projects:
+    - id: MessageM
+      title: "Message M: typed message envelope + Ports + Connectors + Modulation bus"
+      layer: transport_and_composition
+    - id: AMC
+      title: "AMC: Agent Minimal Contraint = (S,C,U,E,P) + attractors"
+      layer: agent_dynamics
+    - id: PVM
+      title: "PVM: Perspective Virtual Machine + Typed Cognitive Acts (ACT) + verifier/commit runtime"
+      layer: runtime_and_verification
+    - id: CognitiveIR
+      title: "Cognitive IR: vendor-neutral intermediate representation for cognition graphs"
+      layer: compilation_target
+
+# -----------------------------------------------------------------------------
+# 0) Prompt-0 (internal operating prompt for an AI implementing/maintaining this spec)
+# -----------------------------------------------------------------------------
+prompt0:
+  intent: "comité contradictoire: compare 4 projects for compatibility + produce bridges + minimize redundancy"
+  instructions:
+    - "Treat each project as a different abstraction layer; prefer layering over rewriting."
+    - "Declare incompatibilities only if invariants cannot be satisfied simultaneously."
+    - "If two elements overlap, define a canonical element and an adapter, not a merge."
+    - "For every claim about compatibility, cite the concrete schema/field/transition that makes it possible."
+    - "Output: (A) verdicts, (B) replacement/mapping links, (C) missing glue modules, (D) minimal MVP execution path."
+  voices:
+    - Formalist: "prefers strict types, invariants, proof obligations, deterministic verifiers."
+    - Pragmatist: "prefers minimal viable integration, low ceremony, adapter-based reuse."
+    - Cognitivist: "prefers explicit psychological variables, ToM objects, attractors, budgets."
+    - OpsPerf: "prefers observability, cost control, failure modes, soft-fail + strict mode."
+
+# -----------------------------------------------------------------------------
+# 1) Shared primitives (cross-project)
+# -----------------------------------------------------------------------------
+shared:
+  enums:
+    EpistemicStatus: [fact, hypothesis, plan, value, fiction]
+    PolicyMode: [strict, normal, auto]
+    PrivacyScope: [private, family, team, public, none]
+    ConnectorType: [gate, transducer, critic, store, effector]
+    ActorKind: [user, agent, tool, system, human]
+    PayloadKind:
+      # MessageM canonical kinds (PVM kinds map onto these)
+      - obs
+      - evid
+      - act
+      - decision
+      - metric
+      - error
+      - control_signal
+      - modulation_delta
+      - memory_op
+      - llm_prompt_request
+      - llm_output
+      - tool_call
+      - tool_result
+      - claims_pack
+
+  core_objects:
+    ActorRef:
+      required: [kind, id]
+      fields:
+        kind: {enum: ActorKind}
+        id: {type: string}
+        display: {type: string, optional: true}
+
+    EvidenceRef:
+      required: [evidence_id]
+      fields:
+        evidence_id: {type: string}
+        origin: {type: string}
+        method: {type: string}
+        extract: {type: string}
+        reliability_hint: {type: number, range: [0.0, 1.0]}
+        ts: {type: string}
+
+    Claim:
+      required: [claim_id, text, status, confidence]
+      fields:
+        claim_id: {type: string}
+        text: {type: string}
+        status: {enum: EpistemicStatus}
+        confidence: {type: number, range: [0.0, 1.0]}
+        evidence: {type: array, items: EvidenceRef, optional: true}
+        alternatives: {type: array, items: string, optional: true}
+        disconfirm_tests: {type: array, items: string, optional: true}
+        provenance: {type: object, optional: true}
+
+    Budget:
+      required: [tokens, time_ms, cost]
+      fields:
+        tokens: {type: integer, min: 0}
+        time_ms: {type: integer, min: 0}
+        cost: {type: number, min: 0.0}
+
+    ModulationBus:
+      # Small set of continuous controls; all projects MAY read/write this.
+      required: [urgency, threat, novelty, conflict, confidence, fatigue, curiosity, cost_pressure]
+      fields:
+        urgency: {type: number, range: [0.0, 1.0]}
+        threat: {type: number, range: [0.0, 1.0]}
+        novelty: {type: number, range: [0.0, 1.0]}
+        conflict: {type: number, range: [0.0, 1.0]}
+        confidence: {type: number, range: [0.0, 1.0]}
+        fatigue: {type: number, range: [0.0, 1.0]}
+        curiosity: {type: number, range: [0.0, 1.0]}
+        cost_pressure: {type: number, range: [0.0, 1.0]}
+
+# -----------------------------------------------------------------------------
+# 2) Project A: MessageM (canonical transport + composition layer)
+# -----------------------------------------------------------------------------
+MessageM:
+  description: >
+    Message-first architecture. A typed Message envelope + discriminated payloads.
+    Ports declare what they accept/emit. Connectors are composable, instrumented morphisms
+    between message spaces, with optional side-effects on state (modulation/memory/policy).
+  schemas:
+    Message:
+      required: [id, ts, trace_id, sender, recipient, kind, schema_uri, payload, epistemic, privacy, policy, refs]
+      fields:
+        id: {type: string}
+        ts: {type: string}
+        trace_id: {type: string}
+        span_id: {type: string, optional: true}
+        parent_id: {type: string, optional: true}
+        sender: {ref: shared.core_objects.ActorRef}
+        recipient: {ref: shared.core_objects.ActorRef}
+        kind: {enum: shared.enums.PayloadKind}
+        schema_uri: {type: string}  # e.g., "tool.call/v1"
+        payload: {type: object}     # discriminated by schema_uri
+        epistemic:
+          required: [status, confidence]
+          fields:
+            status: {enum: shared.enums.EpistemicStatus}
+            confidence: {type: number, range: [0.0, 1.0]}
+            calibration_ref: {type: string, optional: true}
+        privacy:
+          required: [scope]
+          fields:
+            scope: {enum: shared.enums.PrivacyScope}
+            consent_token: {type: string, optional: true}
+            pii: {type: boolean, optional: true}
+        policy:
+          required: [mode, budgets]
+          fields:
+            mode: {enum: shared.enums.PolicyMode}
+            budgets: {ref: shared.core_objects.Budget}
+            strict_reasons: {type: array, items: string, optional: true}
+        modulation:
+          ref: shared.core_objects.ModulationBus
+          optional: true
+        ports:
+          required: []
+          fields:
+            in_port: {type: string, optional: true}
+            out_port: {type: string, optional: true}
+        refs:
+          required: []
+          fields:
+            evidence: {type: array, items: string, optional: true}
+            acts: {type: array, items: string, optional: true}
+            artifacts: {type: array, items: string, optional: true}
+        signatures:
+          required: []
+          fields:
+            hash: {type: string, optional: true}
+            sig: {type: string, optional: true}
+
+    Port:
+      required: [port_id, accepts, emits]
+      fields:
+        port_id: {type: string}
+        accepts: {type: array, items: string} # schema_uri patterns
+        emits: {type: array, items: string}
+        permissions_required: {type: array, items: string, optional: true}
+        qos:
+          required: []
+          fields:
+            max_time_ms: {type: integer, optional: true}
+            max_cost: {type: number, optional: true}
+            max_tokens: {type: integer, optional: true}
+        validators:
+          required: []
+          fields:
+            preflight: {type: array, items: string, optional: true}  # references to validator ids
+
+    Connector:
+      required: [connector_id, type, in_port, out_port, morphism]
+      fields:
+        connector_id: {type: string}
+        type: {enum: shared.enums.ConnectorType}
+        in_port: {type: string}
+        out_port: {type: string}
+        morphism:
+          # K: (Message_in, State_ref?) -> (Message_out, side_effects)
+          required: [fn_ref]
+          fields:
+            fn_ref: {type: string}           # implementation reference (python module path, etc.)
+            pure: {type: boolean, optional: true}
+            constraints: {type: array, items: string, optional: true}
+        side_effects:
+          required: []
+          fields:
+            writes: {type: array, items: string, optional: true}     # e.g., "memory.private.add"
+            reads: {type: array, items: string, optional: true}
+            modulation_delta: {ref: shared.core_objects.ModulationBus, optional: true}
+            policy_delta: {type: object, optional: true}
+        instrumentation:
+          required: []
+          fields:
+            cost_model: {type: string, optional: true}
+            reliability_model: {type: string, optional: true}
+            trace: {type: boolean, optional: true}
+
+  canonical_schema_uris:
+    - llm.prompt_request/v1
+    - llm.output/v1
+    - tool.call/v1
+    - tool.result/v1
+    - policy.decision/v1
+    - epistemic.claims_pack/v1
+    - modulation.delta/v1
+    - memory.op/v1
+    - control.signal/v1
+    - error.report/v1
+
+# -----------------------------------------------------------------------------
+# 3) Project B: AMC (Agent Minimal Contraint)
+# -----------------------------------------------------------------------------
+AMC:
+  description: >
+    Agent as potentiality: an internal state-space with allowed/forbidden transitions
+    and attractors. Connectors are typed morphisms between message spaces with possible
+    side-effects on the agent state (including modulation).
+  definition:
+    AgentMinimalContraint:
+      tuple: [S, C, U, E, P]
+      notes:
+        - "U and E may be deterministic, stochastic, learned policies, LLM-backed, or no-op."
+        - "C encodes anti-hallucination structure: invariants, bounds, permissions, obligations."
+  schemas:
+    AMC_Agent:
+      required: [agent_id, S, C, U, E, P]
+      fields:
+        agent_id: {type: string}
+        S: {ref: AMC.schemas.StateSpace}
+        C: {ref: AMC.schemas.ConstraintSet}
+        U: {ref: AMC.schemas.UpdateFn}
+        E: {ref: AMC.schemas.EmitFn}
+        P: {type: array, items: string} # port_ids (MessageM.Port)
+
+    StateSpace:
+      required:
+        - beliefs
+        - goals
+        - affect
+        - attention_budget
+        - epistemic_registry
+        - working_memory
+        - long_memory_handles
+        - commitments
+        - mind_models
+        - modulation
+      fields:
+        beliefs:
+          type: object
+          description: "structured beliefs with uncertainty; minimal form = {proposition: score}"
+        goals:
+          type: array
+          items: {type: object}
+        affect:
+          type: object
+          description: "valence/arousal or other affective signals"
+        attention_budget:
+          type: object
+          description: "limited resource controls selection; minimal = {budget: float, allocation: dict}"
+        epistemic_registry:
+          type: object
+          description: "claims/evidence/uncertainty store; can map to shared.Claim"
+        working_memory:
+          type: object
+          description: "short-term context buffer"
+        long_memory_handles:
+          type: object
+          description: "pointers to external stores (RAG, DB, logs)"
+        commitments:
+          type: object
+          description: "promises/obligations/commitments"
+        mind_models:
+          type: object
+          description: "ToM models of actors; map to PVM.Perspective objects"
+        modulation:
+          ref: shared.core_objects.ModulationBus
+
+    ConstraintSet:
+      required: [invariants, bounds, prohibitions, obligations, costs]
+      fields:
+        invariants: {type: array, items: string}
+        bounds: {type: array, items: string}
+        prohibitions: {type: array, items: string}
+        obligations: {type: array, items: string}
+        costs: {type: array, items: string}
+
+    UpdateFn:
+      required: [kind]
+      fields:
+        kind: {type: string} # "deterministic|stochastic|rl_policy|llm_connector|noop|hybrid"
+        impl_ref: {type: string, optional: true}
+        reads: {type: array, items: string, optional: true}
+        writes: {type: array, items: string, optional: true}
+
+    EmitFn:
+      required: [kind]
+      fields:
+        kind: {type: string}
+        impl_ref: {type: string, optional: true}
+        output_port: {type: string, optional: true}
+
+  recommended_agent_families:
+    - id: HR
+      name: HomeostaticReflex
+      purpose: "keep variables within bounds; safety and braking"
+    - id: EP
+      name: EpistemicProbabilistic
+      purpose: "belief updates under uncertainty; output hypotheses + tests"
+    - id: ND
+      name: NarrativeDeliberative
+      purpose: "communication, planning, explanation; LLM-heavy but constrained"
+    - id: SS
+      name: SocialStrategic
+      purpose: "ToM, norms, incentives; negotiation and manipulation-risk awareness"
+
+# -----------------------------------------------------------------------------
+# 4) Project C: PVM (Perspective Virtual Machine)
+# -----------------------------------------------------------------------------
+PVM:
+  description: >
+    Act-centric runtime: LLMs propose Typed Cognitive Acts (ACT). The PVM verifies invariants,
+    permissions, budgets, and proof obligations, then commits and executes. Output to user is a render
+    of committed trace, not free text.
+  schemas:
+    Envelope:
+      # PVM envelope is isomorphic to MessageM.Message; adapter may be identity.
+      alias_of: MessageM.schemas.Message
+
+    Perspective:
+      required: [perspective_id, owner, scope, beliefs, goals, constraints, epistemic_style, social_model, permissions]
+      fields:
+        perspective_id: {type: string}
+        owner: {ref: shared.core_objects.ActorRef}
+        scope: {type: string} # self|about_other|group|simulated
+        beliefs: {type: object}
+        goals: {type: array, items: object}
+        constraints: {type: array, items: object}
+        epistemic_style:
+          required: [skepticism, need_evidence]
+          fields:
+            skepticism: {type: number, range: [0.0, 1.0]}
+            need_evidence: {type: number, range: [0.0, 1.0]}
+        social_model:
+          required: [face_saving, conflict_sensitivity]
+          fields:
+            face_saving: {type: number, range: [0.0, 1.0]}
+            conflict_sensitivity: {type: number, range: [0.0, 1.0]}
+        permissions:
+          required: [share_family_memory]
+          fields:
+            share_family_memory: {type: boolean}
+
+    ACT:
+      required: [act_id, op, inputs, outputs, pre, post, effects, reads, commit_rule, proof]
+      fields:
+        act_id: {type: string}
+        op: {type: string} # opcode; maps to CognitiveIR node op
+        inputs: {type: object}
+        outputs: {type: object}
+        pre: {type: array, items: string}
+        post: {type: array, items: string}
+        effects: {type: array, items: string}
+        reads: {type: array, items: string}
+        writes: {type: array, items: string, optional: true}
+        commit_rule: {type: string} # VERIFIED|ALLOWED|CONSENTED|...
+        proof:
+          required: [required, provided]
+          fields:
+            required: {type: array, items: object}
+            provided: {type: array, items: string}
+
+    Scene:
+      required: [scene_id, state, trace, protocol]
+      fields:
+        scene_id: {type: string}
+        state:
+          required: [goals, budgets, policy, memory_handles, perspectives, modulation]
+          fields:
+            goals: {type: array, items: object}
+            budgets: {ref: shared.core_objects.Budget}
+            policy:
+              required: [mode]
+              fields:
+                mode: {enum: shared.enums.PolicyMode}
+            memory_handles: {type: object}
+            perspectives: {type: object} # map perspective_id -> Perspective
+            modulation: {ref: shared.core_objects.ModulationBus}
+        trace:
+          type: array
+          items: {ref: MessageM.schemas.Message}
+        protocol:
+          type: object
+          description: "FSM or DAG of allowed phases"
+
+  invariants:
+    I1: "propose != commit (generators propose ACTs; runtime commits)"
+    I2: "fact requires evidence link (status=fact -> >=1 evid)"
+    I3: "external action or shared memory write requires explicit consent token"
+    I4: "user output is render(trace) only"
+    I5: "ToM statements require declared perspective_id + inference rule"
+
+  runtime_semantics:
+    tick_phases: [intake, plan_compile, verify, execute, reflect, render, stop]
+    stop_conditions:
+      - goal_reached
+      - budget_exhausted
+      - clarification_required
+      - consent_missing
+    scheduler_priority:
+      - risk_reduction
+      - information_gain
+      - rendering
+
+# -----------------------------------------------------------------------------
+# 5) Project D: Cognitive IR
+# -----------------------------------------------------------------------------
+CognitiveIR:
+  description: >
+    Vendor-neutral intermediate representation: a typed stateful cognition graph.
+    Nodes are cognitive opcodes (Perceive/Recall/Hypothesize/Plan/Act/Explain/Reflect/ModelOther/DecidePolicy).
+    Edges are conditional transitions. State includes working memory, epistemic registry, mind models, budgets, modulation.
+  schemas:
+    Graph:
+      required: [graph_id, nodes, edges, state_schema, io_ports]
+      fields:
+        graph_id: {type: string}
+        nodes: {type: array, items: {ref: CognitiveIR.schemas.Node}}
+        edges: {type: array, items: {ref: CognitiveIR.schemas.Edge}}
+        state_schema: {type: object}
+        io_ports:
+          required: [in, out]
+          fields:
+            in: {type: string}   # port_id
+            out: {type: string}  # port_id
+
+    Node:
+      required: [node_id, op, params, reads, writes]
+      fields:
+        node_id: {type: string}
+        op: {type: string} # opcode, should align with PVM.ACT.op
+        params: {type: object}
+        reads: {type: array, items: string}
+        writes: {type: array, items: string}
+
+    Edge:
+      required: [src, dst, guard]
+      fields:
+        src: {type: string}
+        dst: {type: string}
+        guard: {type: string} # boolean expression over state
+
+  minimal_opcode_set:
+    - Perceive
+    - DecidePolicy
+    - Recall
+    - ModelOther
+    - Hypothesize
+    - Reflect
+    - Plan
+    - Act
+    - Explain
+    - Output
+
+# -----------------------------------------------------------------------------
+# 6) Cross-project compatibility map (canonicalization + adapters)
+# -----------------------------------------------------------------------------
+compatibility:
+  verdict: compatible_by_layering
+  rationale:
+    - "MessageM provides the universal transport/envelope/ports/connectors substrate."
+    - "PVM provides runtime + verifier/commit semantics for LLM-proposed actions."
+    - "CognitiveIR provides compilation target (graph) for executable cognition programs."
+    - "AMC provides agent-internal dynamics/state + constraints which can be embedded inside IR/PVM state."
+  canonical_choices:
+    envelope: MessageM.schemas.Message   # PVM.Envelope is alias
+    connector: MessageM.schemas.Connector
+    port: MessageM.schemas.Port
+    modulation_bus: shared.core_objects.ModulationBus
+    epistemic_registry: shared.core_objects.Claim
+  adapters:
+    - id: Adapter.PVMEnvelope_to_MessageM
+      from: PVM.schemas.Envelope
+      to: MessageM.schemas.Message
+      mapping: identity
+    - id: Adapter.AMCAgent_to_IRState
+      from: AMC.schemas.AMC_Agent
+      to: CognitiveIR.schemas.Graph.state_schema
+      mapping:
+        - "AMC.S.modulation -> state.modulation"
+        - "AMC.S.epistemic_registry -> state.epistemic_registry"
+        - "AMC.S.mind_models -> state.mind_models"
+    - id: Adapter.PVM_ACT_to_IR_Node
+      from: PVM.schemas.ACT
+      to: CognitiveIR.schemas.Node
+      mapping:
+        - "act.op -> node.op"
+        - "act.inputs + act.outputs -> node.params"
+        - "act.reads/writes -> node.reads/writes"
+    - id: Adapter.IR_Node_to_PVM_ACTTemplate
+      from: CognitiveIR.schemas.Node
+      to: PVM.schemas.ACT
+      mapping:
+        - "node.op -> act.op"
+        - "node.params -> act.inputs"
+        - "commit_rule/proof obligations derived from op policies"
+  redundancy_links:
+    - "PVM.Envelope duplicates MessageM.Message -> keep one canonical + alias."
+    - "AMC 'connector as morphism with side effects' duplicates MessageM.Connector -> same concept, different emphasis."
+    - "CognitiveIR 'graph of cognition' duplicates PVM 'scene protocol' partially -> IR is compile target; PVM protocol is runtime policy layer."
+
+# -----------------------------------------------------------------------------
+# 7) Glue modules required (to make the whole stack runnable)
+# -----------------------------------------------------------------------------
+glue_modules:
+  - id: PreflightValidator
+    purpose: "optional conformity check before routing; soft-fail to Repair module"
+    inputs: ["MessageM.Message"]
+    outputs: ["MessageM.Message(kind=error or control_signal)"]
+  - id: ActCompiler
+    purpose: "LLM/heuristic compiler: OBS -> candidate ACT list"
+    outputs: ["Message(kind=act, schema_uri='pvm.act/v1')"]
+  - id: Verifier
+    purpose: "deterministic checks: invariants, permissions, proofs, budgets"
+  - id: Executor
+    purpose: "execute committed ACTs: tools/non-LLM models/DB writes"
+  - id: Renderer
+    purpose: "render(trace) -> user-facing output; disallow uncited claims"
+  - id: RepairOrClarify
+    purpose: "on non-conformity, request minimal clarifications or repair malformed messages"
+  - id: CalibrationJournal
+    purpose: "track confidence vs errors; adjust policy/modulation"
+
+# -----------------------------------------------------------------------------
+# 8) Minimal reference execution algorithm (pseudo)
+# -----------------------------------------------------------------------------
+execution:
+  algorithm: |
+    function RUN_SCENE(scene, incoming_message):
+        trace_append(scene.trace, incoming_message)
+
+        # 1) preflight (soft-fail)
+        ok, err = PREFLIGHT_VALIDATE(incoming_message)
+        if not ok:
+            return [MAKE_ERROR(err), MAKE_CLARIFY_REQUEST(err)]
+
+        # 2) compile candidate ACTs (LLM or heuristics)
+        candidates = COMPILE_ACTS(scene, incoming_message)  # list[ACT]
+
+        # 3) verify + commit subset
+        committed = []
+        for act in candidates:
+            v = VERIFY(scene, act)
+            if v.pass:
+                committed.append(COMMIT(act, v.annotations))
+            else:
+                trace_append(scene.trace, MAKE_DECISION("reject_act", v.reasons))
+
+        # 4) execute committed acts
+        evidences, results = EXECUTE(scene, committed)
+        trace_append(scene.trace, evidences + results)
+
+        # 5) reflect (optional)
+        reflections = REFLECT(scene)
+        trace_append(scene.trace, reflections)
+
+        # 6) render output (must be trace-derived)
+        out = RENDER(scene.trace, policy=scene.state.policy)
+        return [out]
+
+# -----------------------------------------------------------------------------
+# 9) Example traces (machine-readable, minimal)
+# -----------------------------------------------------------------------------
+examples:
+  - id: ex.fact_web_lookup
+    scenario: "fact question requiring tool evidence"
+    trace:
+      - kind: obs
+        schema_uri: obs/v1
+        payload: {source: user, content: "Quel est le président de X ?"}
+        epistemic: {status: hypothesis, confidence: 0.4}
+        privacy: {scope: private}
+        policy: {mode: auto, budgets: {tokens: 1200, time_ms: 5000, cost: 0.02}}
+      - kind: act
+        schema_uri: pvm.act/v1
+        payload:
+          act_id: "a1"
+          op: "DECIDE_NEED_TOOL"
+          inputs: {tool: "web_search", query: "président de X"}
+          outputs: {}
+          pre: []
+          post: []
+          effects: ["call:tool"]
+          reads: []
+          commit_rule: "ALLOWED"
+          proof: {required: [], provided: []}
+        epistemic: {status: plan, confidence: 0.7}
+        privacy: {scope: private}
+        policy: {mode: normal, budgets: {tokens: 1200, time_ms: 5000, cost: 0.02}}
+      - kind: tool_call
+        schema_uri: tool.call/v1
+        payload: {tool: "web_search", args: {q: "président de X"}}
+        epistemic: {status: plan, confidence: 0.8}
+        privacy: {scope: private}
+        policy: {mode: normal, budgets: {tokens: 1200, time_ms: 5000, cost: 0.02}}
+      - kind: tool_result
+        schema_uri: tool.result/v1
+        payload:
+          tool: "web_search"
+          result:
+            - title: "source1"
+              snippet: "…"
+              url_hash: "sha256:..."
+        epistemic: {status: fact, confidence: 0.8}
+        privacy: {scope: private}
+        policy: {mode: normal, budgets: {tokens: 1200, time_ms: 5000, cost: 0.02}}
+      - kind: evid
+        schema_uri: evid/v1
+        payload:
+          evidence_id: "e1"
+          origin: "web_search"
+          method: "query+parse"
+          extract: "President: ..."
+          reliability_hint: 0.7
+        epistemic: {status: fact, confidence: 0.7}
+        privacy: {scope: private}
+        policy: {mode: normal, budgets: {tokens: 1200, time_ms: 5000, cost: 0.02}}
+      - kind: act
+        schema_uri: pvm.act/v1
+        payload:
+          act_id: "a2"
+          op: "ASSERT_CLAIM"
+          inputs: {claim_text: "Le président de X est ...", evidence: ["e1"]}
+          outputs: {claim_id: "c1"}
+          pre: ["epistemic.status != fact OR proof.required>=1"]
+          post: ["claim.registered==true"]
+          effects: ["write:claims_pack"]
+          reads: ["evidence_store"]
+          commit_rule: "VERIFIED"
+          proof: {required: [{type: evidence_link, min: 1}], provided: ["e1"]}
+        epistemic: {status: fact, confidence: 0.65}
+        privacy: {scope: private}
+        policy: {mode: normal, budgets: {tokens: 1200, time_ms: 5000, cost: 0.02}}
+      - kind: llm_output
+        schema_uri: llm.output/v1
+        payload: {rendered_answer: "Selon la preuve e1, le président de X est ..."}
+        epistemic: {status: fact, confidence: 0.65}
+        privacy: {scope: private}
+        policy: {mode: normal, budgets: {tokens: 1200, time_ms: 5000, cost: 0.02}}
+
+  - id: ex.consent_family_memory
+    scenario: "write family memory requires consent token"
+    trace:
+      - kind: obs
+        schema_uri: obs/v1
+        payload: {source: user, content: "Souviens-toi de X pour la famille."}
+        epistemic: {status: hypothesis, confidence: 0.6}
+        privacy: {scope: private}
+        policy: {mode: normal, budgets: {tokens: 800, time_ms: 4000, cost: 0.01}}
+      - kind: act
+        schema_uri: pvm.act/v1
+        payload:
+          act_id: "a10"
+          op: "REQUEST_CONSENT"
+          inputs: {scope: family, action: "memory.write", item: "X"}
+          outputs: {consent_needed: true}
+          pre: []
+          post: []
+          effects: []
+          reads: []
+          commit_rule: "REQUIRED"
+          proof: {required: [], provided: []}
+        epistemic: {status: plan, confidence: 0.8}
+        privacy: {scope: private}
+        policy: {mode: strict, budgets: {tokens: 800, time_ms: 4000, cost: 0.01}}
+
+# -----------------------------------------------------------------------------
+# 10) Reconstruction checklist (what an AI must build to claim "project rebuilt")
+# -----------------------------------------------------------------------------
+reconstruction:
+  must_have_components:
+    - "Typed Message envelope (MessageM.Message) with discriminated payloads"
+    - "Port registry + Connector registry (MessageM.Port/Connector)"
+    - "Modulation bus (shared.ModulationBus) readable/writable by connectors"
+    - "PVM runtime implementing propose->verify->commit->execute->render(trace)"
+    - "Verifier enforcing invariants I1..I5 and budget/permission rules"
+    - "CognitiveIR graph representation + adapter to/from ACT templates"
+    - "AMC agent state-space model (S,C,U,E,P) embedded as runtime state"
+    - "At least one end-to-end example that logs a trace and renders from it"
+  success_criteria:
+    - "Any FACT output must reference at least one EVID in trace"
+    - "Any external action or shared-memory write requires explicit consent token"
+    - "Non-conforming messages do not crash system; they route to RepairOrClarify"
+    - "Strict mode can refuse and trace all non-conformity"
+

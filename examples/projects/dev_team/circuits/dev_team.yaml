@@ -1,0 +1,65 @@
+version: 1
+steps:
+  - input.normalize: {}
+
+  - prompt.load:
+      path: "prompts/writer.prompt"
+      out:
+        text: vars.writer_prompt
+
+  - prompt.load:
+      path: "prompts/reviewer.prompt"
+      out:
+        text: vars.reviewer_prompt
+
+  - flow.until:
+      # stop when reviewer approves OR when max_iter is reached
+      cond: "vars.review_ok and vars.review.approve == True"
+      max_iter: 3
+      do:
+        - llm.chat:
+            messages:
+              - role: system
+                content: "{{vars.writer_prompt}}"
+              - role: user
+                content: |
+                  Task:
+                  {{input.text}}
+
+                  Previous feedback (if any):
+                  {{vars.review.feedback}}
+
+                  Produce the best possible solution (code + small explanation).
+            out:
+              text: vars.draft
+
+        - llm.chat:
+            json_mode: true
+            messages:
+              - role: system
+                content: "{{vars.reviewer_prompt}}"
+              - role: user
+                content: |
+                  Task:
+                  {{input.text}}
+
+                  Candidate:
+                  {{vars.draft}}
+
+                  Return JSON: {"approve": boolean, "feedback": string}
+            out:
+              text: vars.review_raw
+
+        - guards.json_parse:
+            source: vars.review_raw
+            into: vars.review
+            ok_flag: vars.review_ok
+
+  - output.text:
+      in:
+        text: |
+          FINAL DRAFT:
+          {{vars.draft}}
+
+          REVIEW:
+          {{vars.review}}

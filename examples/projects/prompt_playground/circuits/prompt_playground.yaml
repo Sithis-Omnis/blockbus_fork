@@ -1,0 +1,35 @@
+version: 1
+steps:
+  - prompt.load:
+      path: "prompts/base.prompt"
+      out:
+        text: vars.base
+
+  - prompt.compose:
+      parts:
+        - {text: "=== HEADER ==="}
+        - {env: "vars.base"}
+        - {text: "=== FOOTER ==="}
+      joiner: "\n\n"
+      out:
+        text: vars.composed
+
+  - prompt.edit:
+      from_env: "vars.composed"
+      replacements:
+        - {find: "world", replace: "BlockBus"}
+      out:
+        text: vars.edited
+
+  - prompt.save:
+      in:
+        path: "prompts/generated.prompt"
+        text: "$vars.edited"
+
+  - output.text:
+      in:
+        text: |
+          Edited prompt written to prompts/generated.prompt
+
+          ----
+          {{vars.edited}}

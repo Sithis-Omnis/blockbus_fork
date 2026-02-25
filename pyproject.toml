@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "blockbus"
+version = "0.1.0"
+description = "Trace-first circuit DSL + Python API for LLM pipelines (multi-IO, control-flow, memory)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name="BlockBus contributors"}]
+dependencies = [
+  "pydantic>=2.6",
+  "PyYAML>=6.0",
+  "typer>=0.12",
+  "rich>=13.7",
+  "platformdirs>=4.2",
+  "tomli>=2.0; python_version < \"3.11\"",
+]
+
+[project.optional-dependencies]
+openai = ["openai>=1.40.0"]
+keyring = ["keyring>=25.0.0"]
+secrets = ["cryptography>=41.0.0"]
+dev = ["pytest>=8.0.0"]
+
+[project.scripts]
+blockbus = "blockbus.cli:app"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

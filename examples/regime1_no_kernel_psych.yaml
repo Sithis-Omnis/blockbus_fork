@@ -1,0 +1,17 @@
+# Regime 1 (YAML) — psychology toy circuit (description only)
+# This file is meant to be *compiled/inspected* without executing the kernel.
+
+version: 1
+steps:
+  - input.normalize: {}
+
+  - psy.ingest:
+      in:
+        text: "$input.text"
+
+  - psy.extract_signals: {}
+  - psy.tom_profile: {}
+  - psy.formulate: {}
+  - psy.critic: {}
+  - psy.revise: {}
+  - psy.finish: {}

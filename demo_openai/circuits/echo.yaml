@@ -1,0 +1,12 @@
+version: 1
+steps:
+  - input.normalize: {}
+
+  - prompt.compose:
+      parts:
+        - {env: "input.text"}
+      joiner: ""
+      out:
+        text: output.text
+
+  - output.text: {}

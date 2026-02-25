@@ -1,0 +1,2 @@
+[console_scripts]
+blockbus = blockbus.cli:app

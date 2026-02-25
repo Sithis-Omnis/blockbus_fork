@@ -1,0 +1,107 @@
+# Source index (auto-generated)
+
+This inventory is generated from the code under `src/`. Do not edit by hand.
+
+## Modules
+
+- `blockbus` — `src/blockbus/__init__.py` — BlockBus public API.
+- `blockbus.__main__` — `src/blockbus/__main__.py` — Enable `python -m blockbus ...`.
+- `blockbus.adapters` — `src/blockbus/adapters/__init__.py`
+- `blockbus.adapters.llm` — `src/blockbus/adapters/llm.py`
+- `blockbus.adapters.lmstudio` — `src/blockbus/adapters/lmstudio.py`
+- `blockbus.adapters.ollama` — `src/blockbus/adapters/ollama.py`
+- `blockbus.adapters.openai_adapter` — `src/blockbus/adapters/openai_adapter.py`
+- `blockbus.adapters.openai_compat` — `src/blockbus/adapters/openai_compat.py`
+- `blockbus.amc` — `src/blockbus/amc/__init__.py`
+- `blockbus.amc.agent` — `src/blockbus/amc/agent.py`
+- `blockbus.amc.families` — `src/blockbus/amc/families.py`
+- `blockbus.blocks` — `src/blockbus/blocks.py`
+- `blockbus.catalog` — `src/blockbus/catalog.py`
+- `blockbus.catalog_ui` — `src/blockbus/catalog_ui.py`
+- `blockbus.chains` — `src/blockbus/chains/__init__.py` — Chains: configurable 'enchainements' of cognitive stages.
+- `blockbus.chains._util` — `src/blockbus/chains/_util.py`
+- `blockbus.chains.base` — `src/blockbus/chains/base.py`
+- `blockbus.chains.pvm_lite` — `src/blockbus/chains/pvm_lite.py`
+- `blockbus.chains.rrsw` — `src/blockbus/chains/rrsw.py`
+- `blockbus.circuit` — `src/blockbus/circuit/__init__.py`
+- `blockbus.circuit.compile` — `src/blockbus/circuit/compile.py`
+- `blockbus.circuit.expr` — `src/blockbus/circuit/expr.py`
+- `blockbus.circuit.loader` — `src/blockbus/circuit/loader.py`
+- `blockbus.circuit.runner` — `src/blockbus/circuit/runner.py`
+- `blockbus.circuit.runtime_execute` — `src/blockbus/circuit/runtime_execute.py`
+- `blockbus.circuit.template` — `src/blockbus/circuit/template.py`
+- `blockbus.cli` — `src/blockbus/cli.py`
+- `blockbus.config` — `src/blockbus/config.py`
+- `blockbus.connectors` — `src/blockbus/connectors/__init__.py`
+- `blockbus.connectors.base` — `src/blockbus/connectors/base.py`
+- `blockbus.connectors.preflight` — `src/blockbus/connectors/preflight.py`
+- `blockbus.connectors.repair` — `src/blockbus/connectors/repair.py`
+- `blockbus.core` — `src/blockbus/core/__init__.py` — Blockbus core (stable surface).
+- `blockbus.core.kernel` — `src/blockbus/core/kernel.py`
+- `blockbus.core.state` — `src/blockbus/core/state.py`
+- `blockbus.drivers` — `src/blockbus/drivers/__init__.py` — Execution drivers (timers, queues, webhooks, etc.).
+- `blockbus.drivers.ticker` — `src/blockbus/drivers/ticker.py`
+- `blockbus.dsl` — `src/blockbus/dsl/__init__.py` — Code-first DSL (Regime 2) for building BlockBus graphs.
+- `blockbus.dsl.builder` — `src/blockbus/dsl/builder.py`
+- `blockbus.dsl.cond` — `src/blockbus/dsl/cond.py`
+- `blockbus.gates` — `src/blockbus/gates.py`
+- `blockbus.ir` — `src/blockbus/ir/__init__.py`
+- `blockbus.ir.autofix` — `src/blockbus/ir/autofix.py`
+- `blockbus.ir.export` — `src/blockbus/ir/export.py`
+- `blockbus.ir.graph` — `src/blockbus/ir/graph.py`
+- `blockbus.ir.link_suggest` — `src/blockbus/ir/link_suggest.py`
+- `blockbus.ir.validate` — `src/blockbus/ir/validate.py`
+- `blockbus.macroblocks` — `src/blockbus/macroblocks.py`
+- `blockbus.memory` — `src/blockbus/memory.py`
+- `blockbus.message` — `src/blockbus/message.py`
+- `blockbus.ops` — `src/blockbus/ops/__init__.py` — Public API for declaring Circuit operators (plugins).
+- `blockbus.ops.builtins` — `src/blockbus/ops/builtins.py`
+- `blockbus.ops.registry` — `src/blockbus/ops/registry.py`
+- `blockbus.ops.spec` — `src/blockbus/ops/spec.py`
+- `blockbus.packs` — `src/blockbus/packs/__init__.py` — Pack discovery & install helpers.
+- `blockbus.packs.discovery` — `src/blockbus/packs/discovery.py`
+- `blockbus.packs.identity` — `src/blockbus/packs/identity.py`
+- `blockbus.packs.install` — `src/blockbus/packs/install.py`
+- `blockbus.packs.lock` — `src/blockbus/packs/lock.py`
+- `blockbus.packs.manifest` — `src/blockbus/packs/manifest.py`
+- `blockbus.packs.policy` — `src/blockbus/packs/policy.py`
+- `blockbus.packs.policy_config` — `src/blockbus/packs/policy_config.py`
+- `blockbus.packs.provenance` — `src/blockbus/packs/provenance.py`
+- `blockbus.packs.registry` — `src/blockbus/packs/registry.py` — Built-in alias registry (best-effort).
+- `blockbus.packs.registry_local` — `src/blockbus/packs/registry_local.py`
+- `blockbus.packs.sources` — `src/blockbus/packs/sources.py`
+- `blockbus.packs.verify` — `src/blockbus/packs/verify.py`
+- `blockbus.ports` — `src/blockbus/ports.py`
+- `blockbus.project` — `src/blockbus/project.py`
+- `blockbus.repair` — `src/blockbus/repair/__init__.py` — Repair engine (gate adaptation).
+- `blockbus.repair.engine` — `src/blockbus/repair/engine.py`
+- `blockbus.runtime` — `src/blockbus/runtime/__init__.py` — Runtime helpers (Regime 2).
+- `blockbus.runtime.artifacts` — `src/blockbus/runtime/artifacts.py`
+- `blockbus.runtime.compiler` — `src/blockbus/runtime/compiler.py`
+- `blockbus.runtime.compiler_llm` — `src/blockbus/runtime/compiler_llm.py`
+- `blockbus.runtime.executor` — `src/blockbus/runtime/executor.py`
+- `blockbus.runtime.memory` — `src/blockbus/runtime/memory.py`
+- `blockbus.runtime.renderer` — `src/blockbus/runtime/renderer.py`
+- `blockbus.runtime.run` — `src/blockbus/runtime/run.py`
+- `blockbus.runtime.runner` — `src/blockbus/runtime/runner.py`
+- `blockbus.runtime.scene` — `src/blockbus/runtime/scene.py`
+- `blockbus.runtime.verifiers` — `src/blockbus/runtime/verifiers.py`
+- `blockbus.scaffold` — `src/blockbus/scaffold.py`
+- `blockbus.schemas` — `src/blockbus/schemas/__init__.py` — Structured payload schemas for BlockBus.
+- `blockbus.schemas.cog` — `src/blockbus/schemas/cog.py`
+- `blockbus.schemas.core` — `src/blockbus/schemas/core.py`
+- `blockbus.secrets` — `src/blockbus/secrets.py`
+- `blockbus.stack` — `src/blockbus/stack.py`
+- `blockbus.tools` — `src/blockbus/tools.py`
+- `blockbus.toolspec` — `src/blockbus/toolspec.py`
+- `blockbus.ui` — `src/blockbus/ui/__init__.py`
+- `blockbus.ui.builtin` — `src/blockbus/ui/builtin.py`
+- `blockbus.ui.catalog_defaults` — `src/blockbus/ui/catalog_defaults.py`
+- `blockbus.ui.dev_api` — `src/blockbus/ui/dev_api.py`
+- `blockbus.ui.hints` — `src/blockbus/ui/hints.py`
+- `blockbus.ui.npm_doctor` — `src/blockbus/ui/npm_doctor.py`
+- `blockbus.ui.registry` — `src/blockbus/ui/registry.py`
+- `blockbus.ui.serve` — `src/blockbus/ui/serve.py`
+- `blockbus.ui.spec` — `src/blockbus/ui/spec.py`
+- `blockbus.utils` — `src/blockbus/utils.py`
+- `blockbus.vectorstore` — `src/blockbus/vectorstore.py`

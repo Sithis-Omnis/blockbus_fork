@@ -1,0 +1,10 @@
+[llm]
+provider = "none"
+model = "stub"
+
+[memory]
+backend = "sqlite"
+db_path = "blockbus.db"
+
+[ops]
+modules = ["plugins.demo_bootstrap"]
